@@ -408,6 +408,10 @@ data class LauncherPrefs(
     val themeScheduleStart: Int = 1140,
     val themeScheduleEnd: Int = 420,
     val accentColor: AccentColor = AccentColor.BLUE,
+    // A custom accent as "#RRGGBB"; "" follows accentColor. Written together
+    // with accentColor (the nearest curated one), so a build without this
+    // setting still gets a sensible accent.
+    val accentCustom: String = "",
     // "" = follow the theme; else #AARRGGBB.
     val drawerBgColor: String = "",
     val folderBgColor: String = "",
