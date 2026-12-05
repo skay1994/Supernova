@@ -739,7 +739,8 @@ class SearchResultsAdapter(
                 SearchMarks.entries(view.context, prefs, renderer(view.context), accentColor) { chip ->
                     callbacks.onChip(chip, query)
                 },
-                SearchMarks.MARK_DP
+                SearchMarks.MARK_DP,
+                SearchMarks.gravityOf(prefs)
             )
         }
     }

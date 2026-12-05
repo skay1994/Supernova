@@ -492,6 +492,9 @@ data class LauncherPrefs(
     // Which alternate-target chips the results row offers, in order
     // (SearchChip names); "" = the built-in four, "NONE" = no row.
     val searchChips: String = "",
+    // Where those marks sit in their row (SearchProviderAlign), packed with
+    // a fixed gap instead of spread across the width. Right by default.
+    val searchProviderAlign: SearchProviderAlign = SearchProviderAlign.RIGHT,
     // Pressing home while already on the default page opens search. Kept for
     // compat: homeButtonAction supersedes it ("" derives from this flag).
     val homeSearch: Boolean = false,

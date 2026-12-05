@@ -473,6 +473,7 @@ class SearchController(
         surface.adapter.tileLook = drawerTiles?.invoke()
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
+            prefs.searchProviderAlign,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns
         )
         if (key == surface.appliedStyle) return

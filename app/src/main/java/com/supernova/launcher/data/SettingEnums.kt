@@ -49,3 +49,14 @@ enum class SearchWindowMode {
 
     object Names : SettingEnumSerializer<SearchWindowMode>("SearchWindowMode", entries, IMMERSIVE)
 }
+
+// Where the provider marks sit in their row: packed with a fixed gap from an
+// edge or centered, never spread out to fill the width.
+@kotlinx.serialization.Serializable(with = SearchProviderAlign.Names::class)
+enum class SearchProviderAlign {
+    LEFT,
+    CENTER,
+    RIGHT;
+
+    object Names : SettingEnumSerializer<SearchProviderAlign>("SearchProviderAlign", entries, RIGHT)
+}

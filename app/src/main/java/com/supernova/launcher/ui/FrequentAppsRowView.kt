@@ -44,12 +44,21 @@ class FrequentAppsRowView @JvmOverloads constructor(
     ) = bind(apps.map { app -> Entry(app.label, iconFor(app)) { view -> onTap(view, app) } })
 
     // iconSizeDp lets the "Search with" marks sit smaller than app icons, so a
-    // row of providers never reads as a row of apps.
-    fun bind(entries: List<Entry>, iconSizeDp: Int = APP_ICON_DP) {
+    // row of providers never reads as a row of apps. The cells keep a fixed
+    // width (their gap is the padding, never stretched to fill the row) and
+    // `align` packs the marks from that edge of it. A row too wide for its
+    // surface (the windowed search) shrinks the cells instead of clipping the
+    // leading marks.
+    fun bind(entries: List<Entry>, iconSizeDp: Int = APP_ICON_DP, align: Int = android.view.Gravity.START) {
         removeAllViews()
+        gravity = align
         val iconSize = dp(iconSizeDp)
         val cellPadding = dp(8)
-        entries.take(MAX_ITEMS).forEach { entry ->
+        val shown = entries.take(MAX_ITEMS)
+        val natural = iconSize + cellPadding * 2
+        markCellPx = natural
+        markCount = shown.size
+        shown.forEach { entry ->
             val cell = ImageView(context).apply {
                 PressScale.attach(this)
                 setPadding(cellPadding, cellPadding, cellPadding, cellPadding)
@@ -67,7 +76,35 @@ class FrequentAppsRowView @JvmOverloads constructor(
                     }
                 }
             }
-            addView(cell, LayoutParams(0, iconSize + cellPadding * 2, 1f))
+            addView(cell, LayoutParams(natural, natural))
+        }
+        fitMarks()
+    }
+
+    // The natural cell width and how many marks are bound, so a width change
+    // (rotation, the windowed search) refits without a rebind.
+    private var markCellPx = 0
+    private var markCount = 0
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (w != oldw) fitMarks()
+    }
+
+    // A row wider than its surface shares the width instead of clipping the
+    // leading marks at the aligned edge. Never runs before a real width: the
+    // first layout's onSizeChanged brings it back.
+    private fun fitMarks() {
+        if (markCount == 0) return
+        val available = width - paddingLeft - paddingRight
+        if (available <= 0) return
+        val each = minOf(markCellPx, available / markCount).coerceAtLeast(1)
+        for (i in 0 until childCount) {
+            val lp = getChildAt(i).layoutParams as? LayoutParams ?: continue
+            if (lp.width != each) {
+                lp.width = each
+                getChildAt(i).layoutParams = lp
+            }
         }
     }
 
@@ -86,6 +123,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
         look: CellLook? = null
     ) {
         removeAllViews()
+        markCount = 0
         val gridAligned = columns > 0
         // Room above and below, clear of the field or pills over the row and
         // the hairline or pills under it.

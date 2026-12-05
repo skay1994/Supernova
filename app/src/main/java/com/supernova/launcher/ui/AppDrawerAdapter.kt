@@ -255,7 +255,9 @@ class AppDrawerAdapter(
                 labelPrefs?.styleConfig != prefs.styleConfig ||
                 labelPrefs?.drawerBgColor != prefs.drawerBgColor ||
                 labelPrefs?.paletteSource != prefs.paletteSource ||
-                labelPrefs?.paletteSeed != prefs.paletteSeed
+                labelPrefs?.paletteSeed != prefs.paletteSeed ||
+                // The search footer's provider marks read this off the snapshot.
+                labelPrefs?.searchProviderAlign != prefs.searchProviderAlign
             )
         // Drawer icons carry badges too - the activity hands the adapter a
         // decorateIcon that applies them - so a badge setting changing has to
@@ -769,7 +771,8 @@ class AppDrawerAdapter(
                 SearchMarks.entries(view.context, labelPrefs, renderer(view.context), accent(view.context)) { chip ->
                     onChip(chip, query)
                 },
-                SearchMarks.MARK_DP
+                SearchMarks.MARK_DP,
+                SearchMarks.gravityOf(labelPrefs)
             )
         }
     }

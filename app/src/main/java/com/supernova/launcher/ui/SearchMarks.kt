@@ -2,10 +2,12 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.view.Gravity
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconRenderer
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SearchProviderAlign
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.WebProvider
 
@@ -31,6 +33,15 @@ object SearchMarks {
     // False with every provider unticked: there is no "Search with" to show.
     fun hasProviders(prefs: LauncherPrefs?): Boolean =
         SearchChip.decode(prefs?.searchChips.orEmpty()).isNotEmpty()
+
+    // The row's alignment (SearchProviderAlign): the marks pack from that edge
+    // or sit centered, with the same gap throughout.
+    fun gravityOf(prefs: LauncherPrefs?): Int =
+        when (prefs?.searchProviderAlign ?: SearchProviderAlign.RIGHT) {
+            SearchProviderAlign.LEFT -> Gravity.START
+            SearchProviderAlign.CENTER -> Gravity.CENTER_HORIZONTAL
+            SearchProviderAlign.RIGHT -> Gravity.END
+        }
 
     // The web engine leads, so a web search stays reachable even when Google is
     // not one of the chips.

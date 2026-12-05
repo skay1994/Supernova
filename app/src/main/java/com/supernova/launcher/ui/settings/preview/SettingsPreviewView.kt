@@ -1104,7 +1104,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             com.supernova.launcher.ui.SearchMarks.entries(
                 context, prefs, com.supernova.launcher.data.IconRenderer(context), resolved.accent
             ) {},
-            com.supernova.launcher.ui.SearchMarks.MARK_DP
+            com.supernova.launcher.ui.SearchMarks.MARK_DP,
+            com.supernova.launcher.ui.SearchMarks.gravityOf(prefs)
         )
         return marks
     }

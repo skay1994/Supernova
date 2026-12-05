@@ -9,6 +9,7 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LockMethod
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.SearchProviderAlign
 import com.supernova.launcher.data.SearchWindowMode
 import kotlin.math.roundToInt
 import com.supernova.launcher.ui.BadgePosition
@@ -1138,6 +1139,10 @@ object SettingsCatalogue {
                     },
                     onClick = actions.editSearchChips
                 ),
+                rows.choice(
+                    R.string.search_provider_align, SearchProviderAlign.entries,
+                    { it.searchProviderAlign }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.searchProviderAlign, it) },
                 // How the window looks and behaves, apart from what it finds.
                 SettingItem.Header(R.string.group_search_window),
                 rows.choice(

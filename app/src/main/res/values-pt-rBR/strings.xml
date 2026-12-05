@@ -867,6 +867,10 @@
     <string name="search_bar_restore">Usar a barra integrada</string>
     <string name="search_bar_widget_gone">Esse widget não está mais disponível</string>
     <string name="search_chips">Apps e sites de pesquisa</string>
+    <string name="search_provider_align">Alinhamento dos ícones</string>
+    <string name="search_provider_align_left">Esquerda</string>
+    <string name="search_provider_align_center">Centro</string>
+    <string name="search_provider_align_right">Direita</string>
     <string name="gesture_swipe_left">Deslizar para a esquerda</string>
     <string name="gesture_swipe_right">Deslizar para a direita</string>
     <string name="gesture_left_right_conflict">Deslizar para a esquerda/direita</string>
