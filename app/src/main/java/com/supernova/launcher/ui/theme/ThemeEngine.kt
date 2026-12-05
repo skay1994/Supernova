@@ -146,8 +146,7 @@ object ThemeEngine {
         // The Settings style's Text rides the same override (#281).
         val text = CustomAccent.textColors(activity, CustomAccent.settingsText(activity, prefs))
         if (custom == null) {
-            overrideColors(activity, text)
-            AccentTheme.apply(activity, prefs)
+            AccentTheme.apply(activity, prefs, text)
             return AccentTheme.color(activity, prefs)
         }
         val overlay = if (overrideColors(activity, text + CustomAccent.accentColors(activity, custom))) {

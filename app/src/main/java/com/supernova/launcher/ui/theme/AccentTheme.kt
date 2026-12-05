@@ -11,14 +11,18 @@ import com.supernova.launcher.data.LauncherPrefs
 // available (before Android 11) the nearest curated overlay stands in.
 object AccentTheme {
 
-    // Call before setContentView.
-    fun apply(activity: Activity, prefs: LauncherPrefs) {
+    // Call before setContentView. extra is any other colour resources the
+    // screen overrides (the Settings surface's text), applied in the same
+    // pass: the override is one map per activity.
+    fun apply(activity: Activity, prefs: LauncherPrefs, extra: Map<Int, Int> = emptyMap()) {
         val rgb = AccentColorCodec.parse(prefs.accentCustom)
         if (rgb == null) {
+            if (extra.isNotEmpty()) ThemeEngine.overrideColors(activity, extra)
             ThemeEngine.applyAccent(activity, prefs.accentColor)
             return
         }
-        val overlay = if (ThemeEngine.overrideColors(activity, CustomAccent.accentColors(activity, rgb))) {
+        val colors = extra + CustomAccent.accentColors(activity, rgb)
+        val overlay = if (ThemeEngine.overrideColors(activity, colors)) {
             R.style.ThemeOverlay_Supernova_Custom
         } else {
             CustomAccent.nearest(activity, rgb).overlayRes
