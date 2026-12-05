@@ -25,7 +25,11 @@ object Steppers {
     // range) stops the stepping.
     fun hold(button: View, step: () -> Boolean, settle: () -> Unit = {}) {
         val repeat = Repeat(button, step, settle)
-        repeats.put(button, repeat)?.cancel()
+        repeats.put(button, repeat)?.forget()
+        // The map below is static: a destroyed screen detaches its views, and
+        // nothing else would drop the entry that keeps the button (and the
+        // Activity behind it) alive.
+        button.addOnAttachStateChangeListener(repeat)
         button.setOnClickListener { if (step()) settle() }
         button.setOnLongClickListener {
             // Taking the long press is what keeps the click from firing once
@@ -53,7 +57,7 @@ object Steppers {
     // A stepper that only taps (a settings row waiting on another one): any
     // repeat wired before is dropped.
     fun tap(button: View, onTap: () -> Unit) {
-        repeats.remove(button)?.cancel()
+        repeats.remove(button)?.forget()
         button.setOnClickListener { onTap() }
         button.setOnLongClickListener(null)
         button.isLongClickable = false
@@ -63,7 +67,7 @@ object Steppers {
         private val button: View,
         private val step: () -> Boolean,
         private val settle: () -> Unit
-    ) : Runnable {
+    ) : Runnable, View.OnAttachStateChangeListener {
         private var running = false
 
         // A held step moved the value, so the release has something to save.
@@ -89,6 +93,20 @@ object Steppers {
             val stepped = step()
             if (stepped) moved = true
             button.postDelayed(this, if (stepped) REPEAT_MS else IDLE_MS)
+        }
+
+        // Drops this repeat: the map entry and the detach listener go with
+        // it, so the view can be collected.
+        fun forget() {
+            cancel()
+            button.removeOnAttachStateChangeListener(this)
+        }
+
+        override fun onViewAttachedToWindow(v: View) = Unit
+
+        override fun onViewDetachedFromWindow(v: View) {
+            repeats.remove(v)
+            forget()
         }
 
         fun cancel() {
