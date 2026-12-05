@@ -129,13 +129,33 @@ object ThemeEngine {
         return until * 60_000L - second * 1000L + 2_000L
     }
 
-    // Call before setContentView.
-    fun applyAccent(activity: Activity, accent: AccentColor) {
-        activity.theme.applyStyle(accent.overlayRes, true)
+    // Call before setContentView. A custom accent takes the same overlay and
+    // resource override the Settings surface uses; where the override isn't
+    // available (before Android 11) the nearest curated overlay stands in.
+    fun applyAccent(activity: Activity, accent: AccentColor, custom: String = "") {
+        val rgb = CustomAccent.parse(custom)
+        if (rgb == null) {
+            activity.theme.applyStyle(accent.overlayRes, true)
+            return
+        }
+        val overlay = if (overrideColors(activity, CustomAccent.accentColors(activity, rgb))) {
+            R.style.ThemeOverlay_Supernova_Custom
+        } else {
+            CustomAccent.nearest(activity, rgb).overlayRes
+        }
+        activity.theme.applyStyle(overlay, true)
     }
 
-    fun accentColor(context: Context, accent: AccentColor): Int =
-        context.getColor(accent.colorRes)
+    fun applyAccent(activity: Activity, prefs: com.supernova.launcher.data.LauncherPrefs) =
+        applyAccent(activity, prefs.accentColor, prefs.accentCustom)
+
+    // The accent as drawn: the custom colour when one is stored, else the
+    // curated one.
+    fun accentColor(context: Context, accent: AccentColor, custom: String = ""): Int =
+        CustomAccent.parse(custom) ?: context.getColor(accent.colorRes)
+
+    fun accentColor(context: Context, prefs: com.supernova.launcher.data.LauncherPrefs): Int =
+        accentColor(context, prefs.accentColor, prefs.accentCustom)
 
     // The settings screens' accent: the Settings style's own Accent when one
     // is picked (any colour, #233), else the curated Accent color. Returns the
@@ -147,8 +167,8 @@ object ThemeEngine {
         val text = CustomAccent.textColors(activity, CustomAccent.settingsText(activity, prefs))
         if (custom == null) {
             overrideColors(activity, text)
-            applyAccent(activity, prefs.accentColor)
-            return accentColor(activity, prefs.accentColor)
+            applyAccent(activity, prefs)
+            return accentColor(activity, prefs)
         }
         val overlay = if (overrideColors(activity, text + CustomAccent.accentColors(activity, custom))) {
             R.style.ThemeOverlay_Supernova_Custom
