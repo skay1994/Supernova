@@ -26,4 +26,11 @@ class AccentChoiceTest {
         assertTrue(AccentChoice.selected(AccentColor.RED, curated))
         assertFalse(AccentChoice.selected(AccentColor.RED, curated.copy(accentCustom = "#A1B2C3")))
     }
+
+    @Test fun `the page's local state selects by the same rule`() {
+        assertTrue(AccentChoice.selected(AccentColor.RED, AccentColor.RED, ""))
+        assertFalse(AccentChoice.selected(AccentColor.RED, AccentColor.RED, "#A1B2C3"))
+        assertTrue(AccentChoice.isCustom("#A1B2C3"))
+        assertFalse(AccentChoice.isCustom(""))
+    }
 }

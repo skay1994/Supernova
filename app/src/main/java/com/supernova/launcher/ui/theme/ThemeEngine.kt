@@ -163,9 +163,13 @@ object ThemeEngine {
     // text highlight, colorSurface...) at wallpaper-colour placeholders
     // that are all white here. The app theme goes back over it; the
     // overridden colour resources stay.
-    internal fun overrideColors(activity: Activity, colors: Map<Int, Int>): Boolean {
+    internal fun overrideColors(
+        activity: Activity,
+        colors: Map<Int, Int>,
+        reapply: Int = R.style.Theme_Supernova
+    ): Boolean {
         val applied = CustomAccent.override(activity, colors)
-        if (applied) activity.theme.applyStyle(R.style.Theme_Supernova, true)
+        if (applied) activity.theme.applyStyle(reapply, true)
         return applied
     }
 }

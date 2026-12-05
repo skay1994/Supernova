@@ -37,7 +37,10 @@ class ApplyIconPackActivity : AppCompatActivity() {
         // The accent overlay is what sets colorAccent, which the dialog's
         // colours resolve through: without it MaterialAlertDialogBuilder
         // found no theme colours and this screen crashed on open.
-        AccentTheme.apply(this, runBlocking { preferences.flow.first() })
+        AccentTheme.apply(
+            this, runBlocking { preferences.flow.first() },
+            reapply = R.style.Theme_Supernova_Transparent
+        )
 
         val requested = requestedPack()
         if (requested == null) {

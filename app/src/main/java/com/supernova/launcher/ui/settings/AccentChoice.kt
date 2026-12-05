@@ -12,10 +12,15 @@ import com.supernova.launcher.ui.theme.AccentColorCodec
 internal object AccentChoice {
     fun customColor(prefs: LauncherPrefs): Int? = AccentColorCodec.parse(prefs.accentCustom)
 
-    fun isCustom(prefs: LauncherPrefs): Boolean = customColor(prefs) != null
+    fun isCustom(prefs: LauncherPrefs): Boolean = isCustom(prefs.accentCustom)
+
+    fun isCustom(custom: String): Boolean = AccentColorCodec.parse(custom) != null
 
     fun selected(accent: AccentColor, prefs: LauncherPrefs): Boolean =
-        !isCustom(prefs) && prefs.accentColor == accent
+        selected(accent, prefs.accentColor, prefs.accentCustom)
+
+    fun selected(accent: AccentColor, curated: AccentColor, custom: String): Boolean =
+        !isCustom(custom) && curated == accent
 
     fun preset(accent: AccentColor): List<PrefWrite<*>> =
         listOf(PrefWrite(Pref.accentColor, accent), PrefWrite(Pref.accentCustom, ""))

@@ -400,7 +400,7 @@ object StylePickerSheet {
                 SurfaceShapes.background(accentNow(), null, context.dp(ACCENT_STRIP_RADIUS_DP).toFloat())
         }
         renderSwatches = {
-            accentSwatches(context, binding, { customHex.isEmpty() && it == curated }) { entry ->
+            accentSwatches(context, binding, { AccentChoice.selected(it, curated, customHex) }) { entry ->
                 curated = entry
                 customHex = ""
                 custom.show(context.getColor(entry.colorRes))
@@ -409,6 +409,8 @@ object StylePickerSheet {
                 write(AccentChoice.preset(entry), soon = false)
             }
         }
+        // The accent is opaque: the hex's alpha (AARRGGBB) is accepted and
+        // ignored, as accentColors forces opaque.
         custom = CustomColorRows(context, binding.customRows) { rgb, _ ->
             val wasCustom = customHex.isNotEmpty()
             customHex = AccentColorCodec.hex(rgb)
