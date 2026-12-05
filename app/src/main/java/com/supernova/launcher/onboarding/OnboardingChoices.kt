@@ -200,6 +200,7 @@ internal object OnboardingChoices {
     // tinted icons are drawn from, seeded with it.
     fun accentWrites(accent: AccentColor, color: Int): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.accentColor, accent),
+        PrefWrite(Pref.accentCustom, ""),
         PrefWrite(Pref.paletteSource, PaletteSourceMode.CUSTOM),
         PrefWrite(Pref.paletteSeed, hex(color))
     )
@@ -208,7 +209,8 @@ internal object OnboardingChoices {
     // them for the controls.
     fun wallpaperWrites(wallpaperColor: Int?, accents: Map<AccentColor, Int>): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.paletteSource, PaletteSourceMode.WALLPAPER),
-        PrefWrite(Pref.accentColor, wallpaperColor?.let { nearestAccent(it, accents) } ?: AccentColor.BLUE)
+        PrefWrite(Pref.accentColor, wallpaperColor?.let { nearestAccent(it, accents) } ?: AccentColor.BLUE),
+        PrefWrite(Pref.accentCustom, "")
     )
 
     // The colour step's pick: an accent when the palette is seeded with one

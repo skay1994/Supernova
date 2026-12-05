@@ -681,7 +681,7 @@ class LauncherViewModel(
     private fun themedIconSignature(prefs: com.supernova.launcher.data.LauncherPrefs): String {
         val night = isNightMode(prefs)
         return "${prefs.themedIcons}|${prefs.themedIconsAutogen}|${prefs.paletteSource}|${prefs.paletteSeed}|" +
-            "${prefs.accentColor}|${prefs.themeMode}|$night"
+            "${com.supernova.launcher.ui.theme.AccentColorCodec.signature(prefs)}|${prefs.themeMode}|$night"
     }
 
     // The launcher's own dark or light, Schedule's and Auto's windows
@@ -744,7 +744,7 @@ class LauncherViewModel(
             com.supernova.launcher.ui.theme.ThemedColors.inMode(app, night),
             prefs.paletteSource,
             prefs.paletteSeed,
-            fallbackSeed = com.supernova.launcher.ui.theme.ThemeEngine.accentColor(app, prefs.accentColor)
+            fallbackSeed = com.supernova.launcher.ui.theme.AccentTheme.color(app, prefs)
         )
         val themed = com.supernova.launcher.ui.theme.ThemedColors
         return themed.plate(night).of(palette) to themed.glyph(night).of(palette)

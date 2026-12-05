@@ -472,7 +472,7 @@ class SearchController(
         // Not in the key: the submit that follows every call rebinds the tiles.
         surface.adapter.tileLook = drawerTiles?.invoke()
         val key = listOf(
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor,
+            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns
         )
         if (key == surface.appliedStyle) return
@@ -713,7 +713,7 @@ class SearchController(
         val prefs = viewModel.state.value.prefs
         val key = listOf(
             prefs.searchBarConfig, prefs.themedIcons,
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor,
+            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.searchWindowMode,
             prefs.searchWindowHint
         )

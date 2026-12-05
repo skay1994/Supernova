@@ -134,7 +134,7 @@ import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
 import com.supernova.launcher.ui.reason
-import com.supernova.launcher.ui.theme.AccentColor
+import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.widget.WidgetResizeFrame
 import kotlinx.coroutines.Dispatchers
@@ -410,7 +410,8 @@ class LauncherActivity :
     private data class PendingApk(val sourceDir: String, val split: Boolean)
     private var pendingApk: PendingApk? = null
 
-    private var appliedAccent: AccentColor = AccentColor.BLUE
+    // The accent as drawn (a custom colour resolved to its ARGB), so a change is noticed.
+    private var appliedAccent: Int = 0
     private var lastRenderedState: LauncherUiState? = null
     // What the dock currently shows; see dockSignature. Null forces a rebuild.
     private var renderedDock: List<Any?>? = null
@@ -633,7 +634,7 @@ class LauncherActivity :
             override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
             override fun pageViewFor(page: Int): View? = attachedPageView(page)
             override fun accentColor(): Int =
-                ThemeEngine.accentColor(this@LauncherActivity, viewModel.state.value.prefs.accentColor)
+                AccentTheme.color(this@LauncherActivity, viewModel.state.value.prefs)
             override fun jumpToPage(page: Int) {
                 binding.workspacePager.setCurrentItem(
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
@@ -682,8 +683,9 @@ class LauncherActivity :
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         viewModel.onDisplayDensity(resources.displayMetrics.densityDpi)
         viewModel.onLanguage(resources.configuration.locales.toLanguageTags())
-        appliedAccent = viewModel.state.value.prefs.accentColor
-        ThemeEngine.applyAccent(this, appliedAccent)
+        val prefs = viewModel.state.value.prefs
+        appliedAccent = AccentTheme.color(this, prefs)
+        AccentTheme.apply(this, prefs)
         binding = ActivityLauncherBinding.inflate(layoutInflater)
         setContentView(binding.root)
         rememberConfiguration(resources.configuration)
@@ -1948,8 +1950,9 @@ class LauncherActivity :
                     if (!state.loaded) return@collect
                     widgets.rebindRestoredWidgets(state.model)
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)
-                    if (state.prefs.accentColor != appliedAccent) {
-                        appliedAccent = state.prefs.accentColor
+                    val accent = AccentTheme.color(this@LauncherActivity, state.prefs)
+                    if (accent != appliedAccent) {
+                        appliedAccent = accent
                         recreate()
                         return@collect
                     }

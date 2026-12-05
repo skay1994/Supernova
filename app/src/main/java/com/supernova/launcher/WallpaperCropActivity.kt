@@ -21,7 +21,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.databinding.ActivityWallpaperCropBinding
 import com.supernova.launcher.ui.WallpaperCrop
 import com.supernova.launcher.ui.dp
-import com.supernova.launcher.ui.theme.ThemeEngine
+import com.supernova.launcher.ui.theme.AccentTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -46,7 +46,10 @@ class WallpaperCropActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = runBlocking { appGraph.preferences.flow.first() }
-        ThemeEngine.applyAccent(this, prefs.accentColor)
+        // The custom accent's resource override reapplies the app theme over
+        // this screen's; the crop's own black, wallpaper-less window comes
+        // back over it.
+        AccentTheme.apply(this, prefs, overlayTheme = R.style.Theme_Supernova_WallpaperCrop)
         val uri = intent.data
         if (uri == null) {
             finish()

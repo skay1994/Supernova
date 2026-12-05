@@ -74,6 +74,7 @@ import com.supernova.launcher.ui.settings.SettingsSearchIndex
 import com.supernova.launcher.ui.settings.SettingsSection
 import com.supernova.launcher.ui.settings.StylePickerSheet
 import com.supernova.launcher.ui.textSizeOf
+import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -511,7 +512,7 @@ class SettingsActivity : AppCompatActivity() {
                 val prefs = viewModel.state.value.prefs
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                     this, prefs.paletteSource, prefs.paletteSeed,
-                    com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
+                    com.supernova.launcher.ui.theme.AccentTheme.color(this, prefs)
                 )
                 ColorSheet(this, palette, default).show(title, current, onPick)
             },
@@ -640,6 +641,13 @@ class SettingsActivity : AppCompatActivity() {
             },
             openSection = { title -> navigateTo(title, 0) }
         )
+        actions.openAccentPage = {
+            stylePickerOpen = true
+            StylePickerSheet.showAccent(this, viewModel) {
+                stylePickerOpen = false
+                recreateForAccent(viewModel.state.value.prefs)
+            }
+        }
         sections = SettingsCatalogue.sections(context = this, viewModel = viewModel, actions = actions)
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)
         renderedFeedCards = viewModel.state.value.model.feedCards
@@ -767,7 +775,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun recreateForAccent(prefs: LauncherPrefs) {
         if (stylePickerOpen) return
         val accent = com.supernova.launcher.ui.theme.CustomAccent.settingsAccent(this, prefs)
-            ?: ThemeEngine.accentColor(this, prefs.accentColor)
+            ?: AccentTheme.color(this, prefs)
         val text = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, prefs)
         if (accent != appliedAccent || text != appliedText) {
             appliedAccent = accent
@@ -1913,7 +1921,7 @@ class SettingsActivity : AppCompatActivity() {
         dialogBinding.colorRow.setOnClickListener {
             val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                 this, prefs.paletteSource, prefs.paletteSeed,
-                com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
+                com.supernova.launcher.ui.theme.AccentTheme.color(this, prefs)
             )
             ColorSheet(this, palette, com.supernova.launcher.ui.FolderIconDrawable.DEFAULT_PLATE_COLOR)
                 .show(R.string.folder_plate_color, plateColor) { plateColor = it; refresh() }
