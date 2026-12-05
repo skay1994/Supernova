@@ -396,8 +396,13 @@ object StylePickerSheet {
         }
         fun accentNow() = AccentColorCodec.parse(customHex) ?: context.getColor(curated.colorRes)
         fun renderStrip() {
+            val accent = accentNow()
             binding.stripSurface.background =
-                SurfaceShapes.background(accentNow(), null, context.dp(ACCENT_STRIP_RADIUS_DP).toFloat())
+                SurfaceShapes.background(accent, null, context.dp(ACCENT_STRIP_RADIUS_DP).toFloat())
+            // The sheet keeps the theme it opened with until it closes, and
+            // Default is the one piece of chrome drawn in the accent: it
+            // follows the pick now, like the strip does.
+            binding.styleDefault.setTextColor(accent)
         }
         renderSwatches = {
             accentSwatches(context, binding, { AccentChoice.selected(it, curated, customHex) }) { entry ->
@@ -412,7 +417,7 @@ object StylePickerSheet {
         // The accent is opaque: the hex's alpha (AARRGGBB) is accepted and
         // ignored, as accentColors forces opaque.
         custom = CustomColorRows(context, binding.customRows) { rgb, _ ->
-            val wasCustom = customHex.isNotEmpty()
+            val wasCustom = AccentChoice.isCustom(customHex)
             customHex = AccentColorCodec.hex(rgb)
             curated = CustomAccent.nearest(context, rgb)
             write(AccentChoice.custom(rgb, curated), soon = true)

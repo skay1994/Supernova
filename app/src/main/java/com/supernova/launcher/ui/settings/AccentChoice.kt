@@ -12,8 +12,6 @@ import com.supernova.launcher.ui.theme.AccentColorCodec
 internal object AccentChoice {
     fun customColor(prefs: LauncherPrefs): Int? = AccentColorCodec.parse(prefs.accentCustom)
 
-    fun isCustom(prefs: LauncherPrefs): Boolean = isCustom(prefs.accentCustom)
-
     fun isCustom(custom: String): Boolean = AccentColorCodec.parse(custom) != null
 
     fun selected(accent: AccentColor, prefs: LauncherPrefs): Boolean =
