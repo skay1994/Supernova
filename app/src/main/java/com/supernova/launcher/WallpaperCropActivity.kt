@@ -49,7 +49,7 @@ class WallpaperCropActivity : AppCompatActivity() {
         // The custom accent's resource override reapplies the app theme over
         // this screen's; the crop's own black, wallpaper-less window comes
         // back over it.
-        AccentTheme.apply(this, prefs, reapply = R.style.Theme_Supernova_WallpaperCrop)
+        AccentTheme.apply(this, prefs, overlayTheme = R.style.Theme_Supernova_WallpaperCrop)
         val uri = intent.data
         if (uri == null) {
             finish()

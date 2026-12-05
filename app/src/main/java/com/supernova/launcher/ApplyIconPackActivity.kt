@@ -39,7 +39,7 @@ class ApplyIconPackActivity : AppCompatActivity() {
         // found no theme colours and this screen crashed on open.
         AccentTheme.apply(
             this, runBlocking { preferences.flow.first() },
-            reapply = R.style.Theme_Supernova_Transparent
+            overlayTheme = R.style.Theme_Supernova_Transparent
         )
 
         val requested = requestedPack()
