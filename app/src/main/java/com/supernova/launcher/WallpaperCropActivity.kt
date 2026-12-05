@@ -21,6 +21,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.databinding.ActivityWallpaperCropBinding
 import com.supernova.launcher.ui.WallpaperCrop
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.theme.ThemeEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -46,7 +47,7 @@ class WallpaperCropActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = runBlocking { appGraph.preferences.flow.first() }
-        ThemeEngine.applyAccent(this, prefs)
+        AccentTheme.apply(this, prefs)
         val uri = intent.data
         if (uri == null) {
             finish()

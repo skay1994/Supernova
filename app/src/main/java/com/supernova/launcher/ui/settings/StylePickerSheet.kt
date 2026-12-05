@@ -13,14 +13,18 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.textSizeOf
+import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.theme.AccentColor
+import com.supernova.launcher.ui.theme.AccentColorCodec
 import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.CustomAccent
 import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.ui.theme.PaletteRole
 import com.supernova.launcher.ui.theme.PaletteSourceMode
@@ -28,7 +32,6 @@ import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShapes
-import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.ui.theme.ToneRamp
 
 // Per-surface style editor: Surface/Text/Accent color slots picked from the
@@ -78,7 +81,7 @@ object StylePickerSheet {
         dialog.setContentView(binding.root)
 
         val prefs = viewModel.state.value.prefs
-        val fallbackSeed = ThemeEngine.accentColor(context, prefs)
+        val fallbackSeed = AccentTheme.color(context, prefs)
         val palette = PaletteFactory.resolve(
             context, prefs.paletteSource, prefs.paletteSeed, fallbackSeed
         )
@@ -371,6 +374,119 @@ object StylePickerSheet {
         dialog.show()
     }
 
+    // The accent as a page, in the same sheet the surfaces use: the curated
+    // accents under "Fixed colors", then any colour. A pick writes the
+    // curated accent (the nearest one, for a custom colour) and the custom
+    // value in one store edit; a slider drag waits for it to settle.
+    fun showAccent(context: Context, viewModel: LauncherViewModel, onDismiss: () -> Unit = {}) {
+        val binding = SheetStylePickerBinding.inflate(LayoutInflater.from(context))
+        val dialog = com.supernova.launcher.ui.Sheets.open(context)
+        dialog.setContentView(binding.root)
+        val prefs = viewModel.state.value.prefs
+        var curated = prefs.accentColor
+        var customHex = prefs.accentCustom
+        lateinit var renderSwatches: () -> Unit
+        lateinit var custom: CustomColorRows
+        var pending: List<PrefWrite<*>>? = null
+        val writeLater = Runnable { pending?.let { viewModel.setAll(it) }; pending = null }
+        fun write(writes: List<PrefWrite<*>>, soon: Boolean) {
+            pending = writes
+            binding.root.removeCallbacks(writeLater)
+            if (soon) binding.root.postDelayed(writeLater, CUSTOM_SAVE_DELAY_MS) else writeLater.run()
+        }
+        fun accentNow() = AccentColorCodec.parse(customHex) ?: context.getColor(curated.colorRes)
+        fun renderStrip() {
+            binding.stripSurface.background =
+                SurfaceShapes.background(accentNow(), null, context.dp(ACCENT_STRIP_RADIUS_DP).toFloat())
+        }
+        renderSwatches = {
+            accentSwatches(context, binding, { customHex.isEmpty() && it == curated }) { entry ->
+                curated = entry
+                customHex = ""
+                custom.show(context.getColor(entry.colorRes))
+                renderStrip()
+                renderSwatches()
+                write(AccentChoice.preset(entry), soon = false)
+            }
+        }
+        custom = CustomColorRows(context, binding.customRows) { rgb, _ ->
+            val wasCustom = customHex.isNotEmpty()
+            customHex = AccentColorCodec.hex(rgb)
+            curated = CustomAccent.nearest(context, rgb)
+            write(AccentChoice.custom(rgb, curated), soon = true)
+            renderStrip()
+            if (!wasCustom) renderSwatches()
+        }
+        binding.styleTitle.setText(R.string.accent_color)
+        listOf(
+            binding.slotGroup, binding.opacityRow, binding.contrastRow,
+            binding.styleGlassNote, binding.stripText, binding.stripAccent
+        ).forEach { it.visibility = android.view.View.GONE }
+        binding.styleDefault.setOnClickListener {
+            curated = AccentColor.BLUE
+            customHex = ""
+            custom.show(context.getColor(AccentColor.BLUE.colorRes))
+            renderStrip()
+            renderSwatches()
+            write(AccentChoice.preset(AccentColor.BLUE), soon = false)
+        }
+        dialog.setOnDismissListener {
+            binding.root.removeCallbacks(writeLater)
+            writeLater.run()
+            custom.remember()
+            onDismiss()
+        }
+        renderSwatches()
+        renderStrip()
+        custom.show(accentNow())
+        dialog.show()
+    }
+
+    // The curated accents, a check on the one in force, drawn as the
+    // "Fixed colors" row of fillSwatches with the accents in its place.
+    private fun accentSwatches(
+        context: Context,
+        binding: SheetStylePickerBinding,
+        isSelected: (AccentColor) -> Boolean,
+        onPick: (AccentColor) -> Unit
+    ) {
+        binding.swatchRows.removeAllViews()
+        binding.swatchRows.addView(
+            rowLabel(context, R.string.style_fixed_colors),
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = context.dp(ACCENT_LABEL_TOP_DP) }
+        )
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, context.dp(ACCENT_ROW_TOP_DP), 0, context.dp(ACCENT_ROW_BOTTOM_DP))
+        }
+        val params = LinearLayout.LayoutParams(context.dp(SWATCH_DP), context.dp(SWATCH_DP)).apply {
+            marginEnd = context.dp(ACCENT_SWATCH_GAP_DP)
+        }
+        AccentColor.entries.forEach { entry ->
+            row.addView(
+                swatch(
+                    context,
+                    context.getColor(entry.colorRes),
+                    isSelected(entry),
+                    context.getString(EnumLabels.of(entry))
+                ) { onPick(entry) },
+                params
+            )
+        }
+        binding.swatchRows.addView(
+            HorizontalScrollView(context).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(row)
+            },
+            LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        )
+    }
+
     // A stepper pair read out as the bar it belongs to.
     internal fun nameSteppers(
         context: Context,
@@ -482,6 +598,11 @@ object StylePickerSheet {
     private const val OPAQUE = 0xFF000000.toInt()
     private const val CUSTOM_SAVE_DELAY_MS = 300L
     private const val SWATCH_DP = 40
+    private const val ACCENT_STRIP_RADIUS_DP = 14
+    private const val ACCENT_LABEL_TOP_DP = 10
+    private const val ACCENT_ROW_TOP_DP = 6
+    private const val ACCENT_ROW_BOTTOM_DP = 2
+    private const val ACCENT_SWATCH_GAP_DP = 8
     private const val CONTRAST_STEP = 5
     private const val FULL_OPACITY = 100
     private const val ALPHA_SHIFT = 24

@@ -46,7 +46,7 @@ import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
-import com.supernova.launcher.ui.theme.AccentColor
+import com.supernova.launcher.ui.theme.AccentColorCodec
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeMode
@@ -128,7 +128,10 @@ object SettingsCatalogue {
         // Opens a section by title (a built-in card's own settings page,
         // the Desktop search bar page).
         val openSection: (Int) -> Unit = {}
-    )
+    ) {
+        // The accent's colour page opener, set by the activity that shows it.
+        var openAccentPage: () -> Unit = {}
+    }
 
     // Builds the rows whose tap offers one value out of a list. The pick
     // itself is the activity's (Actions.pickChoice), shown as a menu under
@@ -255,27 +258,22 @@ object SettingsCatalogue {
         )
     }
 
-    // The accent: its dot on the row, and every option's dot in the menu.
-    private fun accentRow(context: Context, viewModel: LauncherViewModel, actions: Actions): SettingItem.Row {
-        val accents = AccentColor.entries
-        return SettingItem.Row(
+    // The accent: its dot on the row, and the colour page it opens.
+    private fun accentRow(context: Context, actions: Actions): SettingItem.Row =
+        SettingItem.Row(
             R.string.accent_color,
-            subtitle = { context.getString(EnumLabels.of(it.accentColor)) },
-            onClick = {
-                actions.pickChoice(
-                    Choice(
-                        R.string.accent_color, accents.map { context.getString(EnumLabels.of(it)) },
-                        accents.indexOf(viewModel.state.value.prefs.accentColor),
-                        { viewModel.set(Pref.accentColor, accents[it]) },
-                        swatches = accents.map { context.getColor(it.colorRes) }
-                    )
-                )
+            subtitle = { prefs ->
+                AccentChoice.customColor(prefs)?.let { AccentColorCodec.hex(it) }
+                    ?: context.getString(EnumLabels.of(prefs.accentColor))
             },
+            onClick = { actions.openAccentPage() },
             look = SettingItem.RowLook(
-                R.drawable.ic_style_accent, swatch = { context.getColor(it.accentColor.colorRes) }
+                R.drawable.ic_style_accent,
+                swatch = { prefs ->
+                    AccentChoice.customColor(prefs) ?: context.getColor(prefs.accentColor.colorRes)
+                }
             )
         )
-    }
 
     // A stored colour's curated entry; one not in the list reads as Default.
     private const val ANDROID_16 = 36
@@ -2034,7 +2032,7 @@ object SettingsCatalogue {
                 onClick = actions.editThemeSchedule,
                 look = SettingItem.RowLook(R.drawable.ic_style_schedule)
             ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) },
-            accentRow(context, viewModel, actions),
+            accentRow(context, actions),
             SettingItem.Header(R.string.style_group_surfaces),
             SettingItem.StyleTarget(
                 R.string.settings_section_home, SurfaceId.HOME, { actions.openStylePicker(SurfaceId.HOME) }

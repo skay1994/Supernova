@@ -107,7 +107,7 @@ object Styles {
             Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val key = Key(
             prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
-            CustomAccent.signature(prefs), prefs.drawerBgColor, prefs.folderBgColor,
+            AccentColorCodec.signature(prefs), prefs.drawerBgColor, prefs.folderBgColor,
             prefs.drawerBgOpacity, prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig,
             wallpaperGeneration, SystemColors.sample(context)
         )
@@ -115,7 +115,7 @@ object Styles {
 
         val palette = paletteFor(context, prefs, key)
         val config = withThemedBars(StyleConfig.decode(prefs.styleConfig), prefs, night)
-        val accent = ThemeEngine.accentColor(context, prefs)
+        val accent = AccentTheme.color(context, prefs)
         val themeText = context.getColor(R.color.textPrimary)
         val onWallpaper = context.getColor(R.color.onWallpaper)
         val themeSurface = context.getColor(R.color.surface)
@@ -259,7 +259,7 @@ object Styles {
             themedIcons = false, bars = ""
         )
         cachedPalette?.let { if (paletteKey == cachedPaletteKey) return it }
-        val fallback = ThemeEngine.accentColor(context, prefs)
+        val fallback = AccentTheme.color(context, prefs)
         val palette = PaletteFactory.resolve(
             context, prefs.paletteSource, prefs.paletteSeed, fallback
         )

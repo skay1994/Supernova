@@ -1,0 +1,31 @@
+package com.supernova.launcher.ui.theme
+
+import android.app.Activity
+import android.content.Context
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
+
+// The accent as the settings resolve it: the custom colour when one is
+// stored, else the curated one. A custom colour takes the same overlay and
+// resource override the Settings surface uses; where the override isn't
+// available (before Android 11) the nearest curated overlay stands in.
+object AccentTheme {
+
+    // Call before setContentView.
+    fun apply(activity: Activity, prefs: LauncherPrefs) {
+        val rgb = AccentColorCodec.parse(prefs.accentCustom)
+        if (rgb == null) {
+            ThemeEngine.applyAccent(activity, prefs.accentColor)
+            return
+        }
+        val overlay = if (ThemeEngine.overrideColors(activity, CustomAccent.accentColors(activity, rgb))) {
+            R.style.ThemeOverlay_Supernova_Custom
+        } else {
+            CustomAccent.nearest(activity, rgb).overlayRes
+        }
+        activity.theme.applyStyle(overlay, true)
+    }
+
+    fun color(context: Context, prefs: LauncherPrefs): Int =
+        AccentColorCodec.parse(prefs.accentCustom) ?: context.getColor(prefs.accentColor.colorRes)
+}

@@ -105,26 +105,7 @@ object CustomAccent {
         }
     }
 
-    // A stored "#RRGGBB" (or "#AARRGGBB") as an opaque colour, or null when
-    // unset or unreadable.
-    fun parse(stored: String): Int? {
-        val digits = stored.trim().removePrefix("#")
-        if (digits.length != RGB_DIGITS && digits.length != ARGB_DIGITS) return null
-        val value = digits.toLongOrNull(HEX_RADIX) ?: return null
-        return value.toInt() or OPAQUE
-    }
-
-    // The accent as it is stored: "#RRGGBB".
-    fun hex(rgb: Int): String = String.format(java.util.Locale.ROOT, "#%06X", rgb and RGB)
-
-    // What the accent settings resolve to, for caches that must refresh when
-    // either the curated choice or the custom colour changes.
-    fun signature(prefs: LauncherPrefs): String = "${prefs.accentColor.name}|${prefs.accentCustom}"
-
     private const val OPAQUE = 0xFF000000.toInt()
-    private const val RGB_DIGITS = 6
-    private const val ARGB_DIGITS = 8
-    private const val HEX_RADIX = 16
     private const val RGB = 0x00FFFFFF
     private const val ALPHA_SHIFT = 24
     // textSecondary's alpha (B3 in dark, B0 in light).

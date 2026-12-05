@@ -54,6 +54,7 @@ import com.supernova.launcher.ui.WideScreen
 import com.supernova.launcher.ui.settings.AboutLinks
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.preview.MiniGridView
+import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ThemeEngine
 import kotlinx.coroutines.Dispatchers
@@ -137,7 +138,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ThemeEngine.applyAccent(this, viewModel.state.value.prefs)
+        AccentTheme.apply(this, viewModel.state.value.prefs)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
         step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME) ?: STEP_WELCOME
@@ -609,7 +610,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun buildShapes(): View {
         setTexts(R.string.onboarding_shape_title, "")
         liveText = binding.onboardingSubtitle to { prefs -> getString(EnumLabels.of(prefs.iconShape)) }
-        val accent = ThemeEngine.accentColor(this, prefs)
+        val accent = AccentTheme.color(this, prefs)
         val views = OnboardingChoices.SHAPES.map { shape ->
             val swatch = ShapeSwatchView(this)
             swatch.shape = shape
@@ -635,7 +636,7 @@ class OnboardingActivity : AppCompatActivity() {
         val renderer = IconRenderer(this)
         val current = prefs
         val custom = CustomShapeSpec.decode(current.iconShapeCustom)
-        val accent = ThemeEngine.accentColor(this, current)
+        val accent = AccentTheme.color(this, current)
         val views = OnboardingChoices.Finish.entries.map { finish ->
             val image = ImageView(this)
             if (source != null) {

@@ -134,6 +134,7 @@ import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
 import com.supernova.launcher.ui.reason
+import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.widget.WidgetResizeFrame
@@ -634,7 +635,7 @@ class LauncherActivity :
             override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
             override fun pageViewFor(page: Int): View? = attachedPageView(page)
             override fun accentColor(): Int =
-                ThemeEngine.accentColor(this@LauncherActivity, viewModel.state.value.prefs)
+                AccentTheme.color(this@LauncherActivity, viewModel.state.value.prefs)
             override fun jumpToPage(page: Int) {
                 binding.workspacePager.setCurrentItem(
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
@@ -684,8 +685,8 @@ class LauncherActivity :
         viewModel.onDisplayDensity(resources.displayMetrics.densityDpi)
         viewModel.onLanguage(resources.configuration.locales.toLanguageTags())
         val prefs = viewModel.state.value.prefs
-        appliedAccent = ThemeEngine.accentColor(this, prefs)
-        ThemeEngine.applyAccent(this, prefs)
+        appliedAccent = AccentTheme.color(this, prefs)
+        AccentTheme.apply(this, prefs)
         binding = ActivityLauncherBinding.inflate(layoutInflater)
         setContentView(binding.root)
         rememberConfiguration(resources.configuration)
@@ -1950,7 +1951,7 @@ class LauncherActivity :
                     if (!state.loaded) return@collect
                     widgets.rebindRestoredWidgets(state.model)
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)
-                    val accent = ThemeEngine.accentColor(this@LauncherActivity, state.prefs)
+                    val accent = AccentTheme.color(this@LauncherActivity, state.prefs)
                     if (accent != appliedAccent) {
                         appliedAccent = accent
                         recreate()
