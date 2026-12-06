@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -81,6 +82,7 @@ object StylePickerSheet {
         dialog.setContentView(binding.root)
 
         val prefs = viewModel.state.value.prefs
+        styleSettingsSheet(dialog, context, prefs)
         val fallbackSeed = AccentTheme.color(context, prefs)
         val palette = PaletteFactory.resolve(
             context, prefs.paletteSource, prefs.paletteSeed, fallbackSeed
@@ -383,6 +385,7 @@ object StylePickerSheet {
         val dialog = com.supernova.launcher.ui.Sheets.open(context)
         dialog.setContentView(binding.root)
         val prefs = viewModel.state.value.prefs
+        styleSettingsSheet(dialog, context, prefs)
         var curated = prefs.accentColor
         var customHex = prefs.accentCustom
         lateinit var renderSwatches: () -> Unit
@@ -600,6 +603,29 @@ object StylePickerSheet {
         setText(textRes)
         setTextColor(context.getColor(R.color.textSecondary))
         textSizeOf(R.dimen.text_secondary)
+    }
+
+    // The style pages belong to Settings: their plate is the SETTINGS
+    // surface's, not the bottom sheet theme's raised one. The strip inside
+    // still previews the surface being edited.
+    private fun styleSettingsSheet(
+        dialog: com.google.android.material.bottomsheet.BottomSheetDialog,
+        context: Context,
+        prefs: com.supernova.launcher.data.LauncherPrefs
+    ) {
+        val settings = Styles.resolve(context, prefs).of(SurfaceId.SETTINGS)
+        val tint = android.content.res.ColorStateList.valueOf(settings.surface)
+        dialog.setOnShowListener {
+            val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            sheet?.backgroundTintList = tint
+            (sheet?.background as? com.google.android.material.shape.MaterialShapeDrawable)?.fillColor = tint
+            dialog.window?.let { window ->
+                window.navigationBarColor = settings.surface
+                androidx.core.view.WindowCompat.getInsetsController(window, sheet ?: window.decorView)
+                    .isAppearanceLightNavigationBars =
+                    androidx.core.graphics.ColorUtils.calculateLuminance(settings.surface or OPAQUE) > 0.5
+            }
+        }
     }
 
     private const val OPAQUE = 0xFF000000.toInt()
