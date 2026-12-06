@@ -869,6 +869,7 @@
 
     <string name="settings_section_search">Search</string>
     <string name="search_hint">Search</string>
+    <string name="search_web">Web search</string>
     <string name="search_web_provider">Web search engine</string>
     <!-- A choice of Web search engine: one of the user's own. -->
     <string name="search_web_custom">Custom</string>
@@ -950,6 +951,10 @@
     <string name="search_bar_restore">Use the built-in bar</string>
     <string name="search_bar_widget_gone">That widget is no longer available</string>
     <string name="search_chips">Search provider chips</string>
+    <string name="search_provider_align">Provider icon alignment</string>
+    <string name="search_provider_align_left">Left</string>
+    <string name="search_provider_align_center">Center</string>
+    <string name="search_provider_align_right">Right</string>
 
     <!-- Phase 6: gestures -->
     <string name="gesture_swipe_left">Swipe left</string>

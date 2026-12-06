@@ -131,6 +131,7 @@ import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchController
+import com.supernova.launcher.ui.SearchMarks
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
 import com.supernova.launcher.ui.reason
@@ -1547,7 +1548,7 @@ class LauncherActivity :
                 if (openUri(engine.searchUrl(query))) hideDrawer()
             },
             onChipSearch = { chip, query ->
-                if (openUri(chip.url(query), chip.fallbackUrl(query))) hideDrawer()
+                if (SearchMarks.openChip(this@LauncherActivity, chip, query, ::openUri)) hideDrawer()
             },
             // Deferred: `search` is initialized right after the drawer, and
             // this only runs on a user tap.
@@ -1998,7 +1999,12 @@ class LauncherActivity :
                     if (last != null) {
                         val searchOptionsChanged = last.prefs.searchShortcuts != state.prefs.searchShortcuts ||
                             last.prefs.hiddenApps != state.prefs.hiddenApps ||
-                            last.prefs.drawerGroups != state.prefs.drawerGroups
+                            last.prefs.drawerGroups != state.prefs.drawerGroups ||
+                            last.prefs.searchChips != state.prefs.searchChips ||
+                            last.prefs.searchWeb != state.prefs.searchWeb ||
+                            last.prefs.searchWebProvider != state.prefs.searchWebProvider ||
+                            last.prefs.searchWebCustomUrl != state.prefs.searchWebCustomUrl ||
+                            last.prefs.searchProviderAlign != state.prefs.searchProviderAlign
                         val searchAppsChanged = last.apps !== state.apps || last.pausedApps != state.pausedApps ||
                             last.model.appOverrides != state.model.appOverrides
                         if (searchOptionsChanged || searchAppsChanged) search.refresh()

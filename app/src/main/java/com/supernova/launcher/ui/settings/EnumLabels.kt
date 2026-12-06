@@ -5,6 +5,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.CornerCut
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.IconShape
+import com.supernova.launcher.data.SearchProviderAlign
 import com.supernova.launcher.data.SmartCategory
 import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
@@ -253,6 +254,13 @@ object EnumLabels {
     fun of(align: com.supernova.launcher.ui.DrawerTabAlign): Int = when (align) {
         com.supernova.launcher.ui.DrawerTabAlign.START -> R.string.tab_align_start
         com.supernova.launcher.ui.DrawerTabAlign.CENTER -> R.string.tab_align_center
+    }
+
+    @StringRes
+    fun of(align: SearchProviderAlign): Int = when (align) {
+        SearchProviderAlign.LEFT -> R.string.search_provider_align_left
+        SearchProviderAlign.CENTER -> R.string.search_provider_align_center
+        SearchProviderAlign.RIGHT -> R.string.search_provider_align_right
     }
 
     @StringRes

@@ -206,17 +206,12 @@ class SearchResultsAdapter(
         results.filterIsInstance<SearchResult.Contact>().mapTo(rows) { Row.Result(it) }
         // Nothing on the phone matched: said, above the ways to search on.
         if (rows.isEmpty() && showNoMatches) rows.add(Row.Header(R.string.search_no_matches))
-        // Every query ends with the providers; the web engine leads them.
-        // With every provider off it's the web engine alone, as a plain row.
-        // Only Google has a mark among them, so another engine keeps its row.
-        val webRows = results.filterIsInstance<SearchResult.Web>().map { Row.Result(it) }
+        // The web row (when web search is on) and then the providers: the
+        // chips are other searches and stay when the web row is off.
+        rows.addAll(results.filterIsInstance<SearchResult.Web>().map { Row.Result(it) })
         if (SearchMarks.hasProviders(prefs)) {
-            val engine = prefs?.searchWebProvider ?: com.supernova.launcher.search.WebProvider.GOOGLE
-            if (engine != com.supernova.launcher.search.WebProvider.GOOGLE) rows.addAll(webRows)
             rows.add(Row.Header(R.string.search_with))
             rows.add(Row.ProviderIcons(query))
-        } else {
-            rows.addAll(webRows)
         }
         notifyRowsChanged()
     }
@@ -739,7 +734,8 @@ class SearchResultsAdapter(
                 SearchMarks.entries(view.context, prefs, renderer(view.context), accentColor) { chip ->
                     callbacks.onChip(chip, query)
                 },
-                SearchMarks.MARK_DP
+                SearchMarks.MARK_DP,
+                SearchMarks.gravityOf(prefs)
             )
         }
     }

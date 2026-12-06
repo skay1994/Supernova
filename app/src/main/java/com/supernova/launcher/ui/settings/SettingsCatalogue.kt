@@ -9,6 +9,7 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LockMethod
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.SearchProviderAlign
 import com.supernova.launcher.data.SearchWindowMode
 import kotlin.math.roundToInt
 import com.supernova.launcher.ui.BadgePosition
@@ -1073,6 +1074,11 @@ object SettingsCatalogue {
             listOf(
                 SettingItem.Preview(PreviewKind.SEARCH),
                 SettingItem.Header(R.string.group_providers),
+                SettingItem.Toggle(
+                    R.string.search_web,
+                    get = { it.searchWeb },
+                    set = { viewModel.set(Pref.searchWeb, it) }
+                ),
                 // Custom asks for its URL first, and stays as it was on Cancel.
                 rows.choiceText(
                     R.string.search_web_provider, WebProvider.entries,
@@ -1138,6 +1144,10 @@ object SettingsCatalogue {
                     },
                     onClick = actions.editSearchChips
                 ),
+                rows.choice(
+                    R.string.search_provider_align, SearchProviderAlign.entries,
+                    { it.searchProviderAlign }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.searchProviderAlign, it) },
                 // How the window looks and behaves, apart from what it finds.
                 SettingItem.Header(R.string.group_search_window),
                 rows.choice(

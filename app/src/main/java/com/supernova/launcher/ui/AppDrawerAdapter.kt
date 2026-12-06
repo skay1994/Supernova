@@ -255,7 +255,14 @@ class AppDrawerAdapter(
                 labelPrefs?.styleConfig != prefs.styleConfig ||
                 labelPrefs?.drawerBgColor != prefs.drawerBgColor ||
                 labelPrefs?.paletteSource != prefs.paletteSource ||
-                labelPrefs?.paletteSeed != prefs.paletteSeed
+                labelPrefs?.paletteSeed != prefs.paletteSeed ||
+                // The search footer's web row and provider marks read these
+                // off the snapshot.
+                labelPrefs?.searchChips != prefs.searchChips ||
+                labelPrefs?.searchWeb != prefs.searchWeb ||
+                labelPrefs?.searchWebProvider != prefs.searchWebProvider ||
+                labelPrefs?.searchWebCustomUrl != prefs.searchWebCustomUrl ||
+                labelPrefs?.searchProviderAlign != prefs.searchProviderAlign
             )
         // Drawer icons carry badges too - the activity hands the adapter a
         // decorateIcon that applies them - so a badge setting changing has to
@@ -418,16 +425,15 @@ class AppDrawerAdapter(
 
     private fun showWebRow(): Boolean = query.isNotBlank() && displayItems.isEmpty()
 
-    // Nothing matched: the rows the search window ends every query with. A
-    // web engine other than Google (the only one with a mark) keeps its own
-    // row above the "Search with" header and the provider marks; with every
-    // provider off the engine row stands alone.
+    // Nothing matched: the rows the search window ends every query with. The
+    // web row is the engine, shown while web search is on; the "Search with"
+    // header and the provider marks follow it when any chip is configured.
     private fun footerTypes(): List<Int> {
         val prefs = labelPrefs
+        val web = prefs?.searchWeb != false
         val marks = SearchMarks.hasProviders(prefs)
-        val engine = prefs?.searchWebProvider ?: com.supernova.launcher.search.WebProvider.GOOGLE
         return buildList {
-            if (!marks || engine != com.supernova.launcher.search.WebProvider.GOOGLE) add(TYPE_WEB_ROW)
+            if (web) add(TYPE_WEB_ROW)
             if (marks) {
                 add(TYPE_MARKS_HEADER)
                 add(TYPE_WEB)
@@ -769,7 +775,8 @@ class AppDrawerAdapter(
                 SearchMarks.entries(view.context, labelPrefs, renderer(view.context), accent(view.context)) { chip ->
                     onChip(chip, query)
                 },
-                SearchMarks.MARK_DP
+                SearchMarks.MARK_DP,
+                SearchMarks.gravityOf(labelPrefs)
             )
         }
     }

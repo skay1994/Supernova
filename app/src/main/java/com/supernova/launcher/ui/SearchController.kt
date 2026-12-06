@@ -402,7 +402,8 @@ class SearchController(
             com.supernova.launcher.search.CardSearchProvider { viewModel.feedCards() },
             WebSearchProvider(
                 provider = { com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs) },
-                chips = { SearchChip.decode(viewModel.state.value.prefs.searchChips) }
+                chips = { SearchChip.decode(viewModel.state.value.prefs.searchChips) },
+                webEnabled = { viewModel.state.value.prefs.searchWeb }
             )
         )
         val async = listOf(
@@ -473,6 +474,8 @@ class SearchController(
         surface.adapter.tileLook = drawerTiles?.invoke()
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
+            prefs.searchChips, prefs.searchWeb, prefs.searchWebProvider, prefs.searchWebCustomUrl,
+            prefs.searchProviderAlign,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns
         )
         if (key == surface.appliedStyle) return
@@ -559,7 +562,9 @@ class SearchController(
                 surface.dismiss()
             }
             else -> {
-                val engine = com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs)
+                val prefs = viewModel.state.value.prefs
+                if (!prefs.searchWeb) return
+                val engine = com.supernova.launcher.search.WebEngine.of(prefs)
                 if (onOpenUri(engine.searchUrl(query), null)) surface.dismiss()
             }
         }
@@ -595,7 +600,7 @@ class SearchController(
             surface.dismiss()
         },
         onChip = { chip, query ->
-            if (onOpenUri(chip.url(query), chip.fallbackUrl(query))) surface.dismiss()
+            if (SearchMarks.openChip(binding.root.context, chip, query, onOpenUri)) surface.dismiss()
         },
         onWeb = { web ->
             if (onOpenUri(web.provider.searchUrl(web.query), null)) surface.dismiss()

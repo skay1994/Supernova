@@ -452,6 +452,9 @@ data class LauncherPrefs(
     val dockPaddingH: Int = 0,
     val dockPaddingV: Int = 0,
     // Global search: web engine (WebProvider name) and per-provider toggles.
+    // Off drops the web result row; the provider chips are other searches and
+    // stay. A Google chip the user picked still works while this is off.
+    val searchWeb: Boolean = true,
     val searchWebProvider: WebProvider = WebProvider.GOOGLE,
     // The search URL for the Custom engine, %s where the query goes.
     val searchWebCustomUrl: String = "",
@@ -492,6 +495,9 @@ data class LauncherPrefs(
     // Which alternate-target chips the results row offers, in order
     // (SearchChip names); "" = the built-in four, "NONE" = no row.
     val searchChips: String = "",
+    // Where those marks sit in their row (SearchProviderAlign), packed with
+    // a fixed gap instead of spread across the width. Right by default.
+    val searchProviderAlign: SearchProviderAlign = SearchProviderAlign.RIGHT,
     // Pressing home while already on the default page opens search. Kept for
     // compat: homeButtonAction supersedes it ("" derives from this flag).
     val homeSearch: Boolean = false,
