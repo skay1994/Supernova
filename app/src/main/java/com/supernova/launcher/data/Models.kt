@@ -452,6 +452,9 @@ data class LauncherPrefs(
     val dockPaddingH: Int = 0,
     val dockPaddingV: Int = 0,
     // Global search: web engine (WebProvider name) and per-provider toggles.
+    // Off drops the web result row; the provider chips are other searches and
+    // stay. A Google chip the user picked still works while this is off.
+    val searchWeb: Boolean = true,
     val searchWebProvider: WebProvider = WebProvider.GOOGLE,
     // The search URL for the Custom engine, %s where the query goes.
     val searchWebCustomUrl: String = "",

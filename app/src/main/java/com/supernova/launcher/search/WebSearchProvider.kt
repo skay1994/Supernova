@@ -151,13 +151,15 @@ enum class SearchChip {
 // accepts in query parameters.
 private fun encodeQuery(query: String): String = URLEncoder.encode(query, "UTF-8")
 
-// Always offers the fallback: one "search the web" row plus the chip row.
+// One "search the web" row (while web search is on) plus the chip row.
 // The provider is read per query so a settings change applies immediately.
 class WebSearchProvider(
     private val provider: () -> WebEngine,
     // Empty (the user unticked every chip) drops the row rather than drawing
     // an empty scroller.
-    private val chips: () -> List<SearchChip> = { SearchChip.defaults }
+    private val chips: () -> List<SearchChip> = { SearchChip.defaults },
+    // Off drops only the web row: the chips are other searches and stay.
+    private val webEnabled: () -> Boolean = { true }
 ) : SearchProvider {
 
     override val id: String = ID
@@ -165,8 +167,9 @@ class WebSearchProvider(
     override fun search(query: String): List<SearchResult> {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return emptyList()
-        val web = SearchResult.Web(trimmed, provider())
-        return if (chips().isEmpty()) listOf(web) else listOf(web, SearchResult.ProviderChips(trimmed))
+        val web = if (webEnabled()) listOf(SearchResult.Web(trimmed, provider())) else emptyList()
+        val chips = if (chips().isEmpty()) emptyList() else listOf(SearchResult.ProviderChips(trimmed))
+        return web + chips
     }
 
     companion object {

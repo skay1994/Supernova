@@ -1074,6 +1074,11 @@ object SettingsCatalogue {
             listOf(
                 SettingItem.Preview(PreviewKind.SEARCH),
                 SettingItem.Header(R.string.group_providers),
+                SettingItem.Toggle(
+                    R.string.search_web,
+                    get = { it.searchWeb },
+                    set = { viewModel.set(Pref.searchWeb, it) }
+                ),
                 // Custom asks for its URL first, and stays as it was on Cancel.
                 rows.choiceText(
                     R.string.search_web_provider, WebProvider.entries,

@@ -128,9 +128,11 @@ import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.FeedController
 import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.IndicatorStyle
+import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchController
+import com.supernova.launcher.ui.SearchMarks
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
 import com.supernova.launcher.ui.reason
@@ -1547,7 +1549,7 @@ class LauncherActivity :
                 if (openUri(engine.searchUrl(query))) hideDrawer()
             },
             onChipSearch = { chip, query ->
-                if (openUri(chip.url(query), chip.fallbackUrl(query))) hideDrawer()
+                if (openChip(chip, query)) hideDrawer()
             },
             // Deferred: `search` is initialized right after the drawer, and
             // this only runs on a user tap.
@@ -1859,6 +1861,16 @@ class LauncherActivity :
         return opened
     }
 
+    // The Google chip asks the system for a web search, so it works even when
+    // the web search row is off; the other chips keep their own URL and
+    // fallback page.
+    private fun openChip(chip: SearchChip, query: String): Boolean {
+        SearchMarks.intentFor(chip, query)?.let { intent ->
+            if (runCatching { startActivity(intent) }.isSuccess) return true
+        }
+        return openUri(chip.url(query), chip.fallbackUrl(query))
+    }
+
     private fun setupDock() {
         // The dock sizes itself to its icon columns, so its height is only
         // known once it has been laid out - and the workspace, indicator and
@@ -1998,7 +2010,12 @@ class LauncherActivity :
                     if (last != null) {
                         val searchOptionsChanged = last.prefs.searchShortcuts != state.prefs.searchShortcuts ||
                             last.prefs.hiddenApps != state.prefs.hiddenApps ||
-                            last.prefs.drawerGroups != state.prefs.drawerGroups
+                            last.prefs.drawerGroups != state.prefs.drawerGroups ||
+                            last.prefs.searchChips != state.prefs.searchChips ||
+                            last.prefs.searchWeb != state.prefs.searchWeb ||
+                            last.prefs.searchWebProvider != state.prefs.searchWebProvider ||
+                            last.prefs.searchWebCustomUrl != state.prefs.searchWebCustomUrl ||
+                            last.prefs.searchProviderAlign != state.prefs.searchProviderAlign
                         val searchAppsChanged = last.apps !== state.apps || last.pausedApps != state.pausedApps ||
                             last.model.appOverrides != state.model.appOverrides
                         if (searchOptionsChanged || searchAppsChanged) search.refresh()

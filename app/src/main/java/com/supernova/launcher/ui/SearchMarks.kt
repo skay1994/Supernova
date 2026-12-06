@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
+import android.app.SearchManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.view.Gravity
 import com.supernova.launcher.R
@@ -9,7 +11,6 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SearchProviderAlign
 import com.supernova.launcher.search.SearchChip
-import com.supernova.launcher.search.WebProvider
 
 // The "Search with" row both search surfaces show when a query matches nothing
 // locally: the configured providers as brand marks. Shared so the app drawer
@@ -35,24 +36,30 @@ object SearchMarks {
         SearchChip.decode(prefs?.searchChips.orEmpty()).isNotEmpty()
 
     // The row's alignment (SearchProviderAlign): the marks pack from that edge
-    // or sit centered, with the same gap throughout.
+    // or sit centered, with the same gap throughout. Absolute left/right, not
+    // start/end: the labels promise the physical edge, which RTL would flip.
     fun gravityOf(prefs: LauncherPrefs?): Int =
         when (prefs?.searchProviderAlign ?: SearchProviderAlign.RIGHT) {
-            SearchProviderAlign.LEFT -> Gravity.START
+            SearchProviderAlign.LEFT -> Gravity.LEFT
             SearchProviderAlign.CENTER -> Gravity.CENTER_HORIZONTAL
-            SearchProviderAlign.RIGHT -> Gravity.END
+            SearchProviderAlign.RIGHT -> Gravity.RIGHT
         }
 
-    // The web engine leads, so a web search stays reachable even when Google is
-    // not one of the chips.
-    fun chipsFor(prefs: LauncherPrefs?): List<SearchChip> {
-        val configured = SearchChip.decode(prefs?.searchChips.orEmpty())
-        val engine = when (prefs?.searchWebProvider ?: WebProvider.GOOGLE) {
-            WebProvider.GOOGLE -> SearchChip.GOOGLE
-            else -> null
+    // Exactly the chips the user selected. The Google chip is optional and is
+    // not added just because Google is the web engine; it also keeps working
+    // while the web search row is off.
+    fun chipsFor(prefs: LauncherPrefs?): List<SearchChip> =
+        SearchChip.decode(prefs?.searchChips.orEmpty())
+
+    // The Google chip is a web search, not a URL: ACTION_WEB_SEARCH lets the
+    // system pick the handler, and the chip keeps working when the web row is
+    // off. Other chips keep their own URL.
+    fun intentFor(chip: SearchChip, query: String): Intent? =
+        if (chip == SearchChip.GOOGLE) {
+            Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query)
+        } else {
+            null
         }
-        return (listOfNotNull(engine) + configured).distinct()
-    }
 
     fun entries(
         context: Context,

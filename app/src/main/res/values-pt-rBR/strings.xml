@@ -801,6 +801,7 @@
     <string name="style_preview_sample">Texto de exemplo</string>
     <string name="settings_section_search">Pesquisa</string>
     <string name="search_hint">Pesquisar</string>
+    <string name="search_web">Pesquisar na web</string>
     <string name="search_web_provider">Mecanismo de pesquisa na Web</string>
     <string name="search_web_custom">Personalizado</string>
     <string name="search_web_custom_url">URL de pesquisa</string>

@@ -104,6 +104,26 @@ class WebSearchProviderTest {
     }
 
     @Test
+    fun webOffDropsTheWebRowButKeepsChips() {
+        val provider = WebSearchProvider(
+            provider = { WebEngine(WebProvider.GOOGLE) },
+            chips = { listOf(SearchChip.MAPS) },
+            webEnabled = { false }
+        )
+        assertEquals(listOf(SearchResult.ProviderChips("query")), provider.search("query"))
+    }
+
+    @Test
+    fun webOffWithNoChipsOffersNothing() {
+        val provider = WebSearchProvider(
+            provider = { WebEngine(WebProvider.GOOGLE) },
+            chips = { emptyList() },
+            webEnabled = { false }
+        )
+        assertTrue(provider.search("query").isEmpty())
+    }
+
+    @Test
     fun blankQueryEmitsNothing() {
         val provider = WebSearchProvider(provider = { WebEngine(WebProvider.GOOGLE) })
         assertTrue(provider.search("   ").isEmpty())

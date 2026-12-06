@@ -869,6 +869,7 @@
 
     <string name="settings_section_search">Search</string>
     <string name="search_hint">Search</string>
+    <string name="search_web">Web search</string>
     <string name="search_web_provider">Web search engine</string>
     <!-- A choice of Web search engine: one of the user's own. -->
     <string name="search_web_custom">Custom</string>
