@@ -128,7 +128,6 @@ import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.FeedController
 import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.IndicatorStyle
-import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchController
@@ -1549,7 +1548,7 @@ class LauncherActivity :
                 if (openUri(engine.searchUrl(query))) hideDrawer()
             },
             onChipSearch = { chip, query ->
-                if (openChip(chip, query)) hideDrawer()
+                if (SearchMarks.openChip(this@LauncherActivity, chip, query, ::openUri)) hideDrawer()
             },
             // Deferred: `search` is initialized right after the drawer, and
             // this only runs on a user tap.
@@ -1859,16 +1858,6 @@ class LauncherActivity :
         val opened = open(uri) || (fallback != null && open(fallback))
         if (!opened) Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
         return opened
-    }
-
-    // The Google chip asks the system for a web search, so it works even when
-    // the web search row is off; the other chips keep their own URL and
-    // fallback page.
-    private fun openChip(chip: SearchChip, query: String): Boolean {
-        SearchMarks.intentFor(chip, query)?.let { intent ->
-            if (runCatching { startActivity(intent) }.isSuccess) return true
-        }
-        return openUri(chip.url(query), chip.fallbackUrl(query))
     }
 
     private fun setupDock() {

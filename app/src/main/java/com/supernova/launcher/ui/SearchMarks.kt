@@ -61,6 +61,21 @@ object SearchMarks {
             null
         }
 
+    // Opens a chip on any surface: the Google intent first, then the chip's
+    // URL and fallback. The caller supplies the URI opener so each surface
+    // keeps its own failure reporting and only closes itself on success.
+    fun openChip(
+        context: Context,
+        chip: SearchChip,
+        query: String,
+        openUri: (String, String?) -> Boolean
+    ): Boolean {
+        intentFor(chip, query)?.let { intent ->
+            if (runCatching { context.startActivity(intent) }.isSuccess) return true
+        }
+        return openUri(chip.url(query), chip.fallbackUrl(query))
+    }
+
     fun entries(
         context: Context,
         prefs: LauncherPrefs?,

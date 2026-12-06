@@ -600,7 +600,7 @@ class SearchController(
             surface.dismiss()
         },
         onChip = { chip, query ->
-            if (openChip(chip, query)) surface.dismiss()
+            if (SearchMarks.openChip(binding.root.context, chip, query, onOpenUri)) surface.dismiss()
         },
         onWeb = { web ->
             if (onOpenUri(web.provider.searchUrl(web.query), null)) surface.dismiss()
@@ -659,16 +659,6 @@ class SearchController(
         val surface = overlaySurface ?: return
         styleSurface(surface)
         surface.adapter.submitZeroState(shortcuts, frequent, allApps, folders, recentQueries)
-    }
-
-    // The Google chip asks the system for a web search, so it works even when
-    // the web search row is off; the other chips keep their own URL and
-    // fallback page.
-    private fun openChip(chip: SearchChip, query: String): Boolean {
-        SearchMarks.intentFor(chip, query)?.let { intent ->
-            if (runCatching { binding.root.context.startActivity(intent) }.isSuccess) return true
-        }
-        return onOpenUri(chip.url(query), chip.fallbackUrl(query))
     }
 
     private fun openContact(contact: SearchResult.Contact) {
